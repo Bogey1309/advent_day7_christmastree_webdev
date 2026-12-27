@@ -59,3 +59,56 @@ function showGift(gift) {
 notebook.on("child_added", function (snapshot) {
     showGift(snapshot.val());
 });
+
+hangButton.addEventListener("click", function () {
+    placing = true;
+    tree.classList.add("placing");
+    hint.hidden = false;
+    hangButton.hidden = true;
+    cancelButton.hidden = false;
+});
+ 
+function stopPlacing() {
+    placing = false;
+    tree.classList.remove("placing");
+    hint.hidden = true;
+    hangButton.hidden = false;
+    cancelButton.hidden = true;
+}
+ 
+cancelButton.addEventListener("click", stopPlacing);
+
+tree.addEventListener("click", function (event) {
+    if (!placing) return;
+ 
+    const box = tree.getBoundingClientRect();
+    tapX = Math.round((event.clientX - box.left) / box.width * 100);
+    tapY = Math.round((event.clientY - box.top) / box.height * 100);
+ 
+    stopPlacing();
+    writeBox.showModal();
+});
+
+form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const picture = form.querySelector("input[name='gift']:checked").value;
+ 
+    notebook.push({
+        name: nameInput.value.trim(),
+        message: messageInput.value.trim(),
+        picture: picture,
+        x: tapX,
+        y: tapY
+    });
+ 
+    messageInput.value = "";
+    writeBox.close();
+});
+
+formCancel.addEventListener("click", function () {
+    writeBox.close();
+});
+ 
+closeButton.addEventListener("click", function () {
+    readBox.close();
+});
